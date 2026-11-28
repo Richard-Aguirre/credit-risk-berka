@@ -73,3 +73,8 @@ FINAL_COLUMNS = ['entity_type', 'entity_code', 'entity_name', 'cutoff_date',
        'risk_a_clients', 'risk_a_balance', 'risk_b_clients', 'risk_b_balance',
        'risk_c_clients', 'risk_c_balance', 'risk_d_clients', 'risk_d_balance',
        'risk_e_clients', 'risk_e_balance']
+
+
+def read_raw(engine):
+    df_raw = pd.read_sql("SELECT * FROM raw.co_loan_portfolio", engine)
+    return df_raw
