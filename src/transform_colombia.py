@@ -75,6 +75,26 @@ FINAL_COLUMNS = ['entity_type', 'entity_code', 'entity_name', 'cutoff_date',
        'risk_e_clients', 'risk_e_balance']
 
 
+BALANCE_COLUMNS = ["total_balance", "current_balance", "risk_a_balance", "risk_b_balance", "risk_c_balance", "risk_d_balance", "risk_e_balance"]
+
+
+CLIENT_COLUMNS = ["clients_past_due", "risk_a_clients", "risk_b_clients", "risk_c_clients", "risk_d_clients", "risk_e_clients"]
+
+
 def read_raw(engine):
+    """
+    Read the Colombia loan portfolio from the raw schema in Neon.
+    """
     df_raw = pd.read_sql("SELECT * FROM raw.co_loan_portfolio", engine)
     return df_raw
+
+
+def clean(df_raw):
+    """
+    Apply the cleaning rules from notebook 05 and return the clean table.
+    """
+    df_clean = df_raw[list(COLUMN_NAMES)].rename(columns=COLUMN_NAMES)
+    df_clean[BALANCE_COLUMNS] = df_clean[BALANCE_COLUMNS].astype(float)
+    df_clean[CLIENT_COLUMNS] = df_clean[CLIENT_COLUMNS].astype(int)
+    df_clean["cutoff_date"] = pd.to_datetime(df_clean["cutoff_date"])
+    return df_clean
