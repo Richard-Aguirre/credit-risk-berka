@@ -99,4 +99,9 @@ def clean(df_raw):
     df_clean["cutoff_date"] = pd.to_datetime(df_clean["cutoff_date"])
     df_clean = df_clean[df_clean["product_code"] == "5"]
     df_clean["credit_type"] = df_clean["group_code"].map(CREDIT_TYPES)
+    df_clean["past_due"] = df_clean["total_balance"] - df_clean["current_balance"]
+    df_clean = df_clean[df_clean["past_due"] >= -1]
+    df_clean["past_due"] = df_clean["past_due"].clip(lower=0)
+    df_clean = df_clean[df_clean["total_balance"] > 0]
+    df_clean["npl_ratio"] = df_clean["past_due"] / df_clean["total_balance"]
     return df_clean
