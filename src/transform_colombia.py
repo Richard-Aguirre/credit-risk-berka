@@ -97,4 +97,6 @@ def clean(df_raw):
     df_clean[BALANCE_COLUMNS] = df_clean[BALANCE_COLUMNS].astype(float)
     df_clean[CLIENT_COLUMNS] = df_clean[CLIENT_COLUMNS].astype(int)
     df_clean["cutoff_date"] = pd.to_datetime(df_clean["cutoff_date"])
+    df_clean = df_clean[df_clean["product_code"] == "5"]
+    df_clean["credit_type"] = df_clean["group_code"].map(CREDIT_TYPES)
     return df_clean
