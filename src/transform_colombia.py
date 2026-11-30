@@ -93,15 +93,32 @@ def clean(df_raw):
     """
     Apply the cleaning rules from notebook 05 and return the clean table.
     """
-    df_clean = df_raw[list(COLUMN_NAMES)].rename(columns=COLUMN_NAMES)
+    # Choose columns and set data types
+    df_clean = df_raw[list(COLUMN_NAMES)].rename(columns=COLUMN_NAMES)    
     df_clean[BALANCE_COLUMNS] = df_clean[BALANCE_COLUMNS].astype(float)
     df_clean[CLIENT_COLUMNS] = df_clean[CLIENT_COLUMNS].astype(int)
     df_clean["cutoff_date"] = pd.to_datetime(df_clean["cutoff_date"])
-    df_clean = df_clean[df_clean["product_code"] == "5"]
-    df_clean["credit_type"] = df_clean["group_code"].map(CREDIT_TYPES)
-    df_clean["past_due"] = df_clean["total_balance"] - df_clean["current_balance"]
+
+    # Keep only group head rows (renglon 5) to avoid double counting
+    df_clean = df_clean[df_clean["product_code"] == "5"]      
+
+    # Classify each group by credit type
+    df_clean["credit_type"] = df_clean["group_code"].map(CREDIT_TYPES)    
+
+    # Calculate past-due balance and delinquency rate, dropping impossible values
+    df_clean["past_due"] = df_clean["total_balance"] - df_clean["current_balance"]    
     df_clean = df_clean[df_clean["past_due"] >= -1]
     df_clean["past_due"] = df_clean["past_due"].clip(lower=0)
     df_clean = df_clean[df_clean["total_balance"] > 0]
     df_clean["npl_ratio"] = df_clean["past_due"] / df_clean["total_balance"]
+
+    # Drop reporting errors (100% delinquency with no clients and no raw arrears)
+    suspicious = df_clean[(df_clean["npl_ratio"] == 1) & (df_clean["clients_past_due"] == 0)]    
+    arrears_columns = [c for c in df_raw if "vencida" in c]
+    suspicious_arrears = df_raw.loc[suspicious.index, arrears_columns].astype(float).sum(axis=1)
+    report_errors = suspicious[suspicious_arrears == 0]
+    df_clean = df_clean.drop(report_errors.index)
+    
+    # Keep the final columns 
+    df_clean = df_clean[FINAL_COLUMNS]                                     
     return df_clean
