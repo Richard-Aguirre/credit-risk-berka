@@ -118,7 +118,25 @@ def clean(df_raw):
     suspicious_arrears = df_raw.loc[suspicious.index, arrears_columns].astype(float).sum(axis=1)
     report_errors = suspicious[suspicious_arrears == 0]
     df_clean = df_clean.drop(report_errors.index)
-    
+
     # Keep the final columns 
     df_clean = df_clean[FINAL_COLUMNS]                                     
     return df_clean
+
+
+def save_processed(df_clean, engine):
+    """
+    Save the clean table to the processed schema and verify the row count.
+    """
+    # Create the processed schema if it does not exist
+    with engine.begin() as conn:                                                      
+        conn.execute(text("CREATE SCHEMA IF NOT EXISTS processed"))
+
+    # Save df_clean to the processed schema
+    df_clean.to_sql("co_loan_portfolio", engine, schema="processed", if_exists="replace", index=False, chunksize=10000)   
+
+    # Check that Neon has the same rows as df_clean
+    neon_rows = int(pd.read_sql("SELECT COUNT(*) FROM processed.co_loan_portfolio", engine).iloc[0, 0])    
+    if neon_rows != len(df_clean):
+        raise ValueError(f"Row count mismatch: Neon has {neon_rows} rows, df_clean has {len(df_clean)}")
+    print(f"Saved {neon_rows} rows to processed.co_loan_portfolio")
