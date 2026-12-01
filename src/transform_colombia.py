@@ -140,3 +140,17 @@ def save_processed(df_clean, engine):
     if neon_rows != len(df_clean):
         raise ValueError(f"Row count mismatch: Neon has {neon_rows} rows, df_clean has {len(df_clean)}")
     print(f"Saved {neon_rows} rows to processed.co_loan_portfolio")
+
+
+def main():
+    """
+    Run the full Colombia process: read the raw data, clean it and save it to the processed schema.
+    """
+    engine = get_engine()
+    df_raw = read_raw(engine)
+    df_clean = clean(df_raw)
+    save_processed(df_clean, engine)
+
+
+if __name__ == "__main__":
+    main()
