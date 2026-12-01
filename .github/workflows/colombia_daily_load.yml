@@ -17,3 +17,7 @@ jobs:
       - run: python -m src.extract_colombia
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Transform Colombia data
+        run: python -m src.transform_colombia
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
